@@ -1,0 +1,10 @@
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: weekly
+    ignore:
+      # odd-numbered majors are not LTS; move to the next LTS major by hand
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
