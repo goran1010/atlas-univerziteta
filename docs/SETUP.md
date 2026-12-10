@@ -5,7 +5,7 @@ Local development setup for Atlas Univerziteta. For hosting and production confi
 ## Prerequisites
 
 - Node.js 26.x and npm
-- PostgreSQL
+- Docker with Compose, for the development database (or a PostgreSQL installed on your machine, see [Native PostgreSQL](#native-postgresql))
 
 Optional for local development - the placeholders in `server/.env.example` work:
 
@@ -23,14 +23,14 @@ cp server/.env.example server/.env
 cp webapp/.env.example webapp/.env
 ```
 
-Fill in the database URLs and the BetterAuth secret in `server/.env` (the email and OAuth placeholders can stay as they are locally), and adjust the webapp server URL if needed.
+Fill in the BetterAuth secret in `server/.env`. The database URLs already point at the development database (see [Development database](#development-database)), and the email and OAuth placeholders can stay as they are locally. Adjust the webapp server URL if needed.
 
 ## Environment variables
 
 ### Server (`server/.env.example`)
 
-- `DATABASE_URL`: PostgreSQL connection string for development
-- `TEST_DATABASE_URL`: PostgreSQL connection for server tests (credentials/host only - the suite creates and drops its own databases, so the user needs `CREATEDB` rights)
+- `DATABASE_URL`: PostgreSQL connection string for development; the example points at the development database container
+- `TEST_DATABASE_URL`: PostgreSQL connection for server tests (credentials/host only - the suite creates and drops its own databases, so the user needs `CREATEDB` rights, which the container's user has)
 - `RESEND_API_KEY`: API key for confirmation emails, required in production only (elsewhere the confirmation link is logged to the console)
 - `RESEND_FROM_EMAIL`: optional sender address for confirmation emails, defaults to `onboarding@resend.dev` (Resend's shared test domain)
 - `WEBAPP_URL`: webapp origin allowed by credentialed CORS and by the origin check on state-changing `/users` requests
@@ -52,6 +52,7 @@ Local OAuth callback URLs to register with GitHub and Google: `http://localhost:
 ## Database setup and running
 
 ```bash
+npm run db:up      # start the development database
 npm run db:setup   # apply migrations + generate Prisma client
 npm run db:seed    # optional seed data
 npm run dev:all    # server + webapp together
@@ -64,6 +65,25 @@ entities with manual SQL, or once after a change to the fold rules in
 [DEPLOYMENT.md](./DEPLOYMENT.md#refolding-search-columns).
 
 Local defaults: server `http://localhost:3000`, webapp `http://localhost:5173`.
+
+### Development database
+
+`npm run db:up` starts PostgreSQL 18, the version production runs, in a container from `docker-compose.dev.yml`, and waits until it accepts connections. It listens on `localhost:5433`, reachable from this machine only, so a native PostgreSQL on the default port 5432 can keep running alongside it.
+
+- `npm run db:down` stops it; the data stays in a Docker volume for the next `npm run db:up`
+- `docker compose -f docker-compose.dev.yml down -v` stops it and deletes the data; run `npm run db:setup` and `npm run db:seed` after the next `npm run db:up`
+- It does not start by itself after a reboot; run `npm run db:up` again
+
+To open `psql` from the host, or inside the container without a local PostgreSQL client:
+
+```bash
+psql postgresql://atlas:atlas_dev@localhost:5433/atlas-univerziteta
+docker compose -f docker-compose.dev.yml exec db psql -U atlas -d atlas-univerziteta
+```
+
+### Native PostgreSQL
+
+To use a PostgreSQL installed on your machine instead, skip `npm run db:up` and point `DATABASE_URL` and `TEST_DATABASE_URL` in `server/.env` at it. The server tests need a user with `CREATEDB` rights.
 
 ## Testing
 
