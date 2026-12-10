@@ -50,7 +50,7 @@ Then commit the changed `package.json`. A package that works without its script 
 
 Dependabot opens update pull requests, configured in `.github/dependabot.yml`:
 
-- npm packages monthly: Prisma in one group, without majors (upgraded by hand), the other minor and patch updates in another, and one pull request for each other major
+- npm packages monthly: Prisma in one group, without majors (upgraded by hand), the other minor and patch updates in another, and one pull request for each other major, except TypeScript majors, which wait until typescript-eslint supports them
 - GitHub Actions monthly
 - the server's Node image and the Postgres image weekly, without majors
 
