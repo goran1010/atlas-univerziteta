@@ -1,0 +1,29 @@
+# Local development database, started with `npm run db:up`. A standalone
+# file, not an override like docker-compose.prod.yml: docker-compose.yml
+# describes the production stack.
+name: atlas-univerziteta-dev
+
+services:
+  db:
+    image: postgres:18
+    # localhost only: ports Docker publishes bypass the host firewall, and
+    # the password below is committed
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      - POSTGRES_USER=atlas
+      - POSTGRES_PASSWORD=atlas_dev
+      - POSTGRES_DB=atlas-univerziteta
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      # over TCP: on the first start, a temporary server initializes the
+      # database on the socket only, and would pass a socket check too early
+      test:
+        ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U atlas -d atlas-univerziteta"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  pgdata:

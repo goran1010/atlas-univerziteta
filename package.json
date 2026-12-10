@@ -4,6 +4,8 @@
   "scripts": {
     "install:all": "npm install && cd server && npm install && cd ../webapp && npm install && cd ../e2e && npm install",
     "install:browsers": "cd e2e && npx playwright install chromium",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d --wait",
+    "db:down": "docker compose -f docker-compose.dev.yml down",
     "db:migrate": "cd server && npm run db:migrate",
     "db:reset": "cd server && npm run db:reset",
     "db:setup": "cd server && npm run db:setup",
