@@ -24,7 +24,7 @@ const phoneSchema = z.string().trim().min(1).max(50);
 const languagesSchema = z
   .array(programLanguageSchema)
   .refine((codes) => new Set(codes).size === codes.length, {
-    message: "Each language can be listed only once",
+    error: "Each language can be listed only once",
   });
 const emailSchema = z.email().max(254);
 
@@ -48,7 +48,7 @@ const universityCreateDataSchema = z
     email: emailSchema.optional(),
   })
   .refine((u) => entityFitsCountry(u.country, u.entity), {
-    message: ENTITY_RULE_MESSAGE,
+    error: ENTITY_RULE_MESSAGE,
     path: ["entity"],
   });
 
@@ -93,7 +93,7 @@ const universityEditDataSchema = nonEmptyObject({
       data.country === undefined ||
       data.entity === undefined ||
       entityFitsCountry(data.country, data.entity),
-    { message: ENTITY_RULE_MESSAGE, path: ["entity"] },
+    { error: ENTITY_RULE_MESSAGE, path: ["entity"] },
   );
 
 const facultyEditDataSchema = nonEmptyObject({
