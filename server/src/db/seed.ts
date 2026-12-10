@@ -133,7 +133,7 @@ const universitySeedSchema = z
     faculties: z.array(facultySeedSchema).min(1).optional(),
   })
   .refine((u) => entityFitsCountry(u.country, u.entity), {
-    message: ENTITY_RULE_MESSAGE,
+    error: ENTITY_RULE_MESSAGE,
     path: ["entity"],
   });
 

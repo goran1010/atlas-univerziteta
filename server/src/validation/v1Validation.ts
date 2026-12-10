@@ -60,10 +60,10 @@ const searchQuerySchema = z.object({
     .string()
     .trim()
     .min(2, {
-      message: "Search term must be at least 2 characters.",
+      error: "Search term must be at least 2 characters.",
     })
     .max(100, {
-      message: "Search term must not exceed 100 characters.",
+      error: "Search term must not exceed 100 characters.",
     })
     .optional(),
   country: z.enum(COUNTRIES).optional(),
@@ -89,7 +89,7 @@ const guardedSearchQuerySchema = searchQuerySchema.refine(
     query.entity !== undefined ||
     query.ownership !== undefined,
   {
-    message:
+    error:
       "Provide a search term or at least one filter (country, entity, ownership).",
   },
 );
