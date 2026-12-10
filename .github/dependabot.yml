@@ -12,6 +12,12 @@ updates:
         patterns: ["prisma", "@prisma/*"]
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Prisma majors need code changes; upgrade by hand
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
