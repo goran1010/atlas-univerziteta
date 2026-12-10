@@ -1,10 +1,39 @@
 version: 2
 updates:
+  - package-ecosystem: npm
+    directories: ["/", "/server", "/webapp", "/e2e"]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      # install scripts are approved per version in server/package.json
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+
   - package-ecosystem: docker
     directory: /server
     schedule:
       interval: weekly
     ignore:
-      # odd-numbered majors are not LTS; move to the next LTS major by hand
+      # majors move by hand, once the new line reaches LTS
       - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # a Postgres major needs a data migration (pg_upgrade or dump/restore)
+      - dependency-name: postgres
         update-types: ["version-update:semver-major"]
