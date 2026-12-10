@@ -7,10 +7,10 @@ Contributions of any kind are welcome - bug fixes, new features, documentation, 
 1. Fork the repository and create your branch from `main`
 2. Run `npm run install:all` to install dependencies
 3. Set up your local environment:
-   - Copy `server/.env.example` to `server/.env` and fill in your database URLs and a BetterAuth secret. The email and OAuth values can stay as placeholders: `RESEND_API_KEY` is only used in production, and real GitHub/Google credentials are only needed in production or to try OAuth login locally
+   - Copy `server/.env.example` to `server/.env` and fill in a BetterAuth secret. The database URLs already point at the development database container, and the email and OAuth values can stay as placeholders: `RESEND_API_KEY` is only used in production, and real GitHub/Google credentials are only needed in production or to try OAuth login locally
    - Copy `webapp/.env.example` to `webapp/.env` and update `VITE_API_URL` if needed
 4. Set up the databases:
-   - Run `npm run db:setup` to initialize the development database
+   - Run `npm run db:up` to start the development database in Docker (or use a native PostgreSQL, see [SETUP.md](./SETUP.md#native-postgresql)), then `npm run db:setup` to initialize it
    - Server tests need no database setup - the suite creates its own temporary databases from `TEST_DATABASE_URL` (the user just needs `CREATEDB` rights)
    - E2E tests need no database setup either - the suite creates, resets, and seeds its own `uniatlas_e2e` database; just install the browser once with `npm run install:browsers`
 5. Make your changes, write tests where appropriate, and ensure the full test suite passes (`npm run test:all`)
@@ -30,6 +30,46 @@ In production, emails are sent via [Resend](https://resend.com). The default sen
 - Write tests for new features or bug fixes
 - Run `npm run test:all` locally before pushing to ensure all tests pass
 - Follow existing code style and patterns in the codebase
+
+## Dependencies
+
+The root, `server/`, `webapp/` and `e2e/` each have their own `package.json`, lockfile and `.npmrc`. The `.npmrc` sets `strict-allow-scripts=true`, so an install fails with `ESTRICTALLOWSCRIPTS` when a package has an install script that `allowScripts` in that directory's `package.json` does not cover, instead of skipping the script silently. Approvals are pinned to a version, so each new version of such a package needs a fresh review.
+
+To review and approve a script, in the directory whose install failed:
+
+```bash
+npm ci --ignore-scripts               # install without running any script
+npm install-scripts ls                # list the scripts nobody has reviewed yet
+npm install-scripts approve <package> # approve the installed version
+npm ci                                # install again, running the approved scripts
+```
+
+Then commit the changed `package.json`. A package that works without its script can be denied instead with `npm deny-scripts <package>`; `fsevents`, which is installed only on macOS and ships prebuilt, is denied in `server` and `webapp`.
+
+### Dependabot
+
+Dependabot opens update pull requests, configured in `.github/dependabot.yml`:
+
+- npm packages monthly: Prisma in one group, the other minor and patch updates in another, and one pull request for each other major
+- GitHub Actions monthly
+- the server's Node image and the Postgres image weekly, without majors
+
+npm and Actions updates wait 7 days after a release.
+
+A Prisma update fails CI, because its install scripts are approved per version. Review and approve them on the pull request's branch:
+
+```bash
+gh pr checkout <number>
+cd server
+npm ci --ignore-scripts
+npm install-scripts ls
+npm install-scripts approve prisma @prisma/engines
+npm ci
+git commit -am "build(deps): approve prisma install scripts"
+git push
+```
+
+After someone else pushes to a Dependabot pull request, Dependabot no longer rebases it by itself, so merge it soon after.
 
 ## In-App Data Contributions
 

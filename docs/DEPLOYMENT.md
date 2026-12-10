@@ -147,6 +147,12 @@ docker compose logs --no-log-prefix server | jq -rR 'fromjson? // .'
 docker compose logs --no-log-prefix server | jq -R 'fromjson? | select(.level >= 50)'
 ```
 
+## Image updates
+
+`server/Dockerfile` and the `db` service in `docker-compose.yml` pin exact image versions, and `docker-compose.dev.yml` pins the same Postgres. Dependabot opens a pull request within a week of a new release (see `.github/dependabot.yml`), and merging it deploys: a Node update ships a rebuilt server image, and a Postgres update makes `up -d` pull the new image and recreate the `db` container, a few seconds without the database.
+
+Majors are left out. A Node major moves by hand once the new line reaches LTS; a Postgres major needs the data migrated (`pg_upgrade` or a dump and restore).
+
 ## Seeding the database
 
 `npm run db:seed` reads JSON files from `server/JSON_files/universities/<COUNTRY>/` and syncs them into the database: new rows are created, existing rows are updated, and rows no longer in the JSON files are deleted (children cascade). `npm run db:reset` drops everything and reapplies the migrations, but does not seed - run `npm run db:seed` after it.
