@@ -131,7 +131,7 @@ const universityCreateDataSchema = z
     email: emailSchema.optional(),
   })
   .refine((u) => entityFitsCountry(u.country, u.entity), {
-    message: ENTITY_RULE_MESSAGE,
+    error: ENTITY_RULE_MESSAGE,
     path: ["entity"],
   });
 
@@ -375,7 +375,7 @@ const universityEditDataSchema = z
       data.country === undefined ||
       data.entity === undefined ||
       entityFitsCountry(data.country, data.entity),
-    { message: ENTITY_RULE_MESSAGE, path: ["entity"] },
+    { error: ENTITY_RULE_MESSAGE, path: ["entity"] },
   );
 
 const facultyEditDataSchema = z
