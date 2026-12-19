@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: npm
     directories: ["/", "/server", "/webapp", "/e2e"]
     schedule:
-      interval: monthly
+      interval: weekly
     cooldown:
       default-days: 7
     groups:
@@ -25,14 +25,14 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
     cooldown:
       default-days: 7
 
   - package-ecosystem: docker
     directory: /server
     schedule:
-      interval: daily
+      interval: weekly
     ignore:
       # majors move by hand, once the new line reaches LTS
       - dependency-name: node
