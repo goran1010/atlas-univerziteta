@@ -32,7 +32,7 @@ updates:
   - package-ecosystem: docker
     directory: /server
     schedule:
-      interval: weekly
+      interval: daily
     ignore:
       # majors move by hand, once the new line reaches LTS
       - dependency-name: node
