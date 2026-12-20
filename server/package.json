@@ -58,7 +58,7 @@
     "dotenv": "^18.0.8",
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.6",
-    "helmet": "^8.2.0",
+    "helmet": "^9.0.0",
     "pino": "^10.3.1",
     "prisma": "^7.8.0",
     "resend": "^6.44.0",
