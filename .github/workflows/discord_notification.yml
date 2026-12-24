@@ -37,7 +37,7 @@ jobs:
 
             return body.slice(0, maxLength) + "...";
 
-      - uses: sarisia/actions-status-discord@b80126106271d3a17647371ded5879bdd5b73a7f # v1.16.2
+      - uses: sarisia/actions-status-discord@6503b7955d5dbd166d3800b17ebdb5e0cb965443 # v1.17.1
         if: always()
         with:
           nodetail: true
