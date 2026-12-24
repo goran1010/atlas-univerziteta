@@ -58,8 +58,8 @@
   },
   "homepage": "https://github.com/goran1010/atlas-univerziteta#readme",
   "devDependencies": {
-    "@cspell/dict-hr-hr": "^3.1.2",
-    "@cspell/dict-sr-latn": "^1.0.8",
+    "@cspell/dict-hr-hr": "^3.1.5",
+    "@cspell/dict-sr-latn": "^1.0.11",
     "concurrently": "^10.1.0",
     "cspell": "^10.7.0"
   }
